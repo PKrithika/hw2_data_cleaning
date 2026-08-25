@@ -1,0 +1,19 @@
+[project]
+name = "hw2-data-cleaning"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "PKrithika", email = "krithikapabbathi@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "clean-text>=0.7.1",
+]
+
+[project.scripts]
+hw2-data-cleaning = "hw2_data_cleaning:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
