@@ -1,49 +1,64 @@
-# HW2 – Data Cleaning
+# Text Data Cleaning
 
-## Datasets
-- `data/dirty/corrupt_twitter_corpus.txt` — 16,556 lines of tweets
-- `data/dirty/corrupt_movie_corpus.txt` — 304,713 lines of movie dialogue
+Cleans two corrupted text datasets (Twitter and movie dialogue corpora) by removing
+fake HTML tags, junk symbols, emojis, and extra whitespace.
 
-## Issues found while examining the data
-1. **Fake HTML-style tags** wrapping random words, e.g. `<i>`, `<b>`, `</span>`,
-   and even nonsense ones like `<great>`, `<breathing>`, `<Man>`.
-2. **Random junk symbols** injected in the middle of sentences: `%`, `$`, `@`, `^^`.
-3. **Emojis** mixed into real text (mainly in the Twitter file).
-4. **Extra/inconsistent spacing** left behind once the junk above is removed.
-5. Some lines were **100% junk** (just tags/symbols, no real words) — these
-   became empty after cleaning and were dropped entirely.
+## The problem
 
-## Cleaning techniques applied (in order)
-1. **Regex** (`re` module) to strip anything wrapped in angle brackets: `</?[^>]+>`
-2. **Regex** to remove the junk symbol characters: `[%$@^]+`
-3. **`clean-text` library** (`clean(text, no_emoji=True)`) to strip emojis
-4. **Regex** to collapse repeated whitespace into a single space: `\s+`
-5. Dropped any line that became empty after the above steps
+Both raw datasets had the same corruption pattern:
+- Fake HTML-style tags wrapping random words: `<i>`, `<b>`, `</span>`, and nonsense
+  ones like `<great>`, `<breathing>`
+- Random junk symbols injected mid-sentence: `%`, `$`, `@`, `^^`
+- Emojis mixed into real content (Twitter file only)
+- Extra/inconsistent spacing left behind once the junk above is removed
 
-## Results
-| File | Original lines | Dropped (junk-only) | Final cleaned lines |
-|---|---|---|---|
-| Twitter | 16,556 | 6,042 | 10,514 |
-| Movie | 304,713 | 0 | 304,713 |
+## Approach
 
-## How to run
-```bash
-uv add clean-text
-uv run explore.py       # inspect the data, generate 10-line samples
-uv run clean_sample.py  # test cleaning logic on the small samples
-uv run clean_full.py    # apply cleaning to the full datasets
-```
+1. **Explore** the raw data — count lines, print samples, pull a 10-line random
+   sample to test on
+2. **Clean the sample first** — verify the approach works before touching the
+   full dataset
+3. **Clean the full dataset** — apply the same logic at scale, dropping any
+   lines that were 100% junk with no real content left
+
+## Cleaning techniques
+
+| Issue | Technique |
+|---|---|
+| Fake tags (`<i>`, `<great>`, etc.) | Regex: `</?[^>]+>` |
+| Junk symbols (`%`, `$`, `@`, `^`) | Regex: `[%$@^]+` |
+| Emojis | `clean-text` library, `no_emoji=True` |
+| Extra whitespace | Regex: `\s+` → single space |
 
 ## Folder structure
-```
 hw2_data_cleaning/
 ├── data/
-│   ├── dirty/     # original corrupted input files
-│   ├── sample/    # 10-line samples used for testing (+ cleaned versions)
-│   └── clean/     # final cleaned output files
-├── explore.py
-├── clean_utils.py
-├── clean_sample.py
-├── clean_full.py
+│ ├── dirty/ # original corrupted files
+│ ├── sample/ # 10-line test samples
+│ └── clean/ # final cleaned output
+├── explore.py # inspect raw data, generate samples
+├── clean_utils.py # shared cleaning function
+├── clean_sample.py # test cleaning on the small sample
+├── clean_full.py # apply cleaning to the full dataset
 └── README.md
+
+
+## How to run
+
+```bash
+uv add clean-text
+uv run explore.py
+uv run clean_sample.py
+uv run clean_full.py
 ```
+
+## Results
+
+| File | Original lines | Dropped (junk-only) | Final cleaned lines |
+|---|---|---|---|
+| Twitter corpus | 16,556 | 6,042 | 10,514 |
+| Movie corpus | 304,713 | 0 | 304,713 |
+
+**Example — before and after:**
+BEFORE: I went % to @ jack like $ half an hr ago lol
+AFTER : i went to jack like half an hr ago lol
